@@ -4,7 +4,7 @@ import Prelude ()
 import System.Directory.Internal.Prelude
 import System.Directory.Internal
 import System.Directory.OsPath
-import TestUtils ()
+import TestUtils (supportsSymlinks)
 import Util (TestEnv)
 import qualified Util as T
 import Data.Either (lefts)
@@ -44,6 +44,18 @@ main _t = do
     createDirectoryIfMissing True testdir_a
   removeFile testdir
   cleanup
+
+  supportsSymbolicLinks <- supportsSymlinks
+  when supportsSymbolicLinks $ do
+    createDirectoryLink "nonexistent" testdir
+    T.expectIOErrorType _t () isAlreadyExistsError $
+      createDirectoryIfMissing True testdir_a
+    removeDirectoryLink testdir
+
+    createDirectoryLink testdir testdir
+    T.expectIOErrorType _t () isAlreadyExistsError $
+      createDirectoryIfMissing True testdir
+    removeDirectoryLink testdir
 
   where
 

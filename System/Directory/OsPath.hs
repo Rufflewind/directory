@@ -348,9 +348,16 @@ createDirectoryIfMissing create_parents path0
           -- directory.
           | isAlreadyExistsError e
          || isPermissionError    e -> do
-              canIgnore <- pathIsDirectory dir
-                             `catchIOError` \ _ ->
-                               pure (isAlreadyExistsError e)
+              canIgnore <-
+                -- getSymbolicLinkMetadata would've been unnecessary if we did
+                -- not have to suppress errors from racy deletions (GHC #2808).
+                (do
+                  fType <- fileTypeFromMetadata <$> getSymbolicLinkMetadata dir
+                  if fileTypeIsLink fType
+                    then doesDirectoryExist dir
+                    else pure (fType == Directory))
+                `catchIOError` \ _ ->
+                  pure (isAlreadyExistsError e)
               unless canIgnore (ioError e)
           | otherwise              -> ioError e
 

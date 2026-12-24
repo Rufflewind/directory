@@ -1,6 +1,12 @@
 Changelog for the [`directory`][1] package
 ==========================================
 
+## 1.3.11.2
+
+  * `createDirectoryIfMissing` now fails if the path is occupied by a broken
+    symbolic link.
+    ([#213](https://github.com/haskell/directory/issues/213))
+
 ## 1.3.11.1 (Dec 2026)
 
   * On i386, allocate `struct stat` with the correct size in
