@@ -11,7 +11,7 @@ description:
   directories in a portable way.
 category:       System
 build-type:     Configure
-tested-with:    GHC == 8.10.7 || == 9.0.2 || == 9.2.4 || == 9.4.3
+tested-with:    GHC == 8.8.4, GHC == 8.10.7, GHC == 9.6.7, GHC == 9.12.5, GHC == 9.14.2
 
 extra-tmp-files:
     autom4te.cache
