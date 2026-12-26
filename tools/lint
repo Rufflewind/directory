@@ -94,10 +94,32 @@ def lint_proj_for_changelog_version():
             msg=f"missing entry for {expected_text.strip()!r}",
         )
 
+def lint_proj_for_tested_with():
+    build_yml = pathlib.Path(".github/workflows/build.yml").read_text()
+    includes, = re.search(r"\n      matrix:\n        include:\n((?:          - \{.*\}\n)+)", build_yml).groups()
+    expected_versions = set()
+    for line in includes.splitlines():
+        kvs = dict(entry.strip().split(":", 1)
+                   for entry in line.split(",")
+                   if ":" in entry)
+        expected_versions.add(tuple(map(int, kvs["ghc"].split("."))))
+    expected = ", ".join("GHC == " + ".".join(map(str, v))
+                         for v in sorted(expected_versions))
+    directory_cabal = pathlib.Path("directory.cabal").read_text()
+    m = re.search(r"(?m)^tested-with:\s*(.*)", directory_cabal)
+    tested_with, = m.groups()
+    if expected != tested_with:
+        yield warning(
+            path="directory.cabal",
+            line=1 + directory_cabal[:m.start()].count("\n"),
+            msg=f"expected tested-with: {expected}",
+        )
+
 def lint_all():
     proj_lints = [
         lint_proj_for_changelog_version,
         lint_proj_for_file_lints,
+        lint_proj_for_tested_with,
     ]
     for proj_lint in proj_lints:
         yield from proj_lint()

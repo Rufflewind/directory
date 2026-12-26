@@ -25,6 +25,9 @@ extra-deps: [${STACK_EXTRA_DEPS-}]
 flags: ${STACK_PACKAGE_FLAGS-}
 EOF
         $stack ghc -- --version
+        if [ "${GHC_VERSION-}" ]; then
+            [ "`$stack ghc -- --numeric-version | tr -d '\r'`" = "$GHC_VERSION" ]
+        fi
         $stack --version
         $stack ls dependencies
 

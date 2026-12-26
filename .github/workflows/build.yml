@@ -17,17 +17,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, stack: lts-25.2, ghc-flags: -Werror=deprecations }
+          - { os: macos-latest, ghc: 9.12.5, stack: lts-25.2, ghc-flags: -Werror=deprecations }
           - { os: ubuntu-latest, ghc: 8.10.7, cabal: 3.10.2.0 }
           - { os: ubuntu-latest, ghc: 9.6.7, cabal: 3.12.1.0 }
-          - { os: ubuntu-latest, ghc: latest, cabal: 3.16.1.0, upload-sdist: true, ghc-flags: -Werror=deprecations, cabal-constraints: time==1.16 }
-          - { os: windows-latest, stack: lts-16.31, stack-extra-deps: "bytestring-0.11.3.0, file-io-0.1.4, filepath-1.4.100.0, time-1.9.3, Win32-2.14.1.0", overrides: "before_prepare() { sed -i.bak -e /CreateSymbolicLinkW/d -e /GetFinalPathNameByHandleW/d configure.ac; }" }
-          - { os: windows-latest, stack: lts-25.2, ghc-flags: -Werror=deprecations }
+          - { os: ubuntu-latest, ghc: 9.14.2, cabal: 3.16.1.0, upload-sdist: true, ghc-flags: -Werror=deprecations, cabal-constraints: time==1.16 }
+          - { os: windows-latest, ghc: 8.8.4, stack: lts-16.31, stack-extra-deps: "bytestring-0.11.3.0, file-io-0.1.4, filepath-1.4.100.0, time-1.9.3, Win32-2.14.1.0", overrides: "before_prepare() { sed -i.bak -e /CreateSymbolicLinkW/d -e /GetFinalPathNameByHandleW/d configure.ac; }" }
+          - { os: windows-latest, ghc: 9.12.5, stack: lts-25.2, ghc-flags: -Werror=deprecations }
     runs-on: ${{ matrix.os }}
     env:
       CABAL_CONSTRAINTS: ${{ matrix.cabal-constraints }}
       CABAL_PACKAGE_FLAGS: ${{ matrix.cabal-package-flags }}
       GHC_FLAGS: ${{ matrix.ghc-flags }}
+      GHC_VERSION: ${{ matrix.ghc }}
       TESTSCRIPT_OVERRIDES: ${{ matrix.overrides }}
       STACK_EXTRA_DEPS: ${{ matrix.stack-extra-deps }}
       STACK_PACKAGE_FLAGS: ${{ matrix.stack-package-flags }}
